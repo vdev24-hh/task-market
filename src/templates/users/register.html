@@ -1,0 +1,36 @@
+{% extends "users/base.html" %}
+
+{% block page_title %}Регистрация — Task Market{% endblock %}
+
+{% block heading %}Регистрация{% endblock %}
+{% block subtitle %}Создайте аккаунт за минуту{% endblock %}
+
+{% block form_action %}/auth/register{% endblock %}
+
+{% block form_fields %}
+  <label class="field">
+    <span class="field__label">Email</span>
+    <input type="email" name="email" placeholder="you@example.com"
+           autocomplete="email" required autofocus>
+  </label>
+
+  <label class="field">
+    <span class="field__label">Имя пользователя</span>
+    <input type="text" name="username" placeholder="username"
+           autocomplete="username" minlength="3" maxlength="50" required>
+    <span class="field__hint">3–32 символа, латиница, цифры, дефис</span>
+  </label>
+
+  <label class="field">
+    <span class="field__label">Пароль</span>
+    <input type="password" name="password" placeholder="••••••••"
+           autocomplete="new-password" minlength="8" required>
+    <span class="field__hint">Минимум 8 символов</span>
+  </label>
+{% endblock %}
+
+{% block submit_label %}Создать аккаунт{% endblock %}
+
+{% block alternative_text %}Уже есть аккаунт?{% endblock %}
+{% block alternative_url %}/auth/login{% endblock %}
+{% block alternative_link_text %}Войти{% endblock %}

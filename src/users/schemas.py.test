@@ -1,0 +1,23 @@
+Добавьте `agreement` как обязательный `bool` и проверьте, что пользователь действительно отметил галочку. Само поле `bool` допускает значение `False`, поэтому одной обязательности недостаточно:
+
+```python
+from pydantic import BaseModel, EmailStr, Field, field_validator
+
+
+class UserRegister(BaseModel):
+    email: EmailStr
+    username: str = Field(min_length=3, max_length=50)
+    password: str = Field(min_length=8, max_length=128)
+    agreement: bool
+
+    @field_validator("agreement")
+    @classmethod
+    def agreement_must_be_accepted(cls, value: bool) -> bool:
+        if not value:
+            raise ValueError("Необходимо согласиться с политикой конфиденциальности")
+        return value
+```
+
+В шаблоне `value="1"` при отмеченной галочке отправит `agreement=1`; Pydantic преобразует это в `True`. Если галочка не отмечена, поле не отправится — модель сообщит об отсутствии обязательного поля.
+
+Учтите: HTML-форма по умолчанию отправляет данные как form data, а не JSON. Если используете FastAPI, обработчик должен принимать данные формы, например через `Form()`. Проверка на сервере нужна даже при наличии `required` в HTML — атрибут можно обойти.

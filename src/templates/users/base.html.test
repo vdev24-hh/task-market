@@ -1,0 +1,23 @@
+Добавьте стили для чекбокса:
+
+```css
+  .agreement{
+    display:flex;align-items:flex-start;gap:9px;
+    font-size:.8125rem;color:var(--muted);line-height:1.5;
+  }
+  .agreement input{
+    width:16px;height:16px;margin:2px 0 0;flex:none;accent-color:var(--ink);
+  }
+  .agreement a{color:var(--ink);text-underline-offset:3px}
+```
+
+Внутри `<form>` — после `{% block form_fields %}` и перед кнопкой отправки — добавьте:
+
+```html
+      <label class="agreement">
+        <input type="checkbox" name="agreement" value="1" required>
+        <span>Нажимая кнопку, я соглашаюсь с <a href="/privacy">политикой конфиденциальности</a>.</span>
+      </label>
+```
+
+При отмеченном чекбоксе на сервер придёт `agreement=1`. Проверяйте согласие и на бэкенде: атрибут `required` обеспечивает только браузерную проверку.

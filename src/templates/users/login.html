@@ -1,0 +1,28 @@
+{% extends "users/base.html" %}
+
+{% block page_title %}Вход — Task Market{% endblock %}
+
+{% block heading %}Вход{% endblock %}
+{% block subtitle %}Войдите, чтобы продолжить работу{% endblock %}
+
+{% block form_action %}/auth/login{% endblock %}
+
+{% block form_fields %}
+  <label class="field">
+    <span class="field__label">Email</span>
+    <input type="email" name="email" placeholder="you@example.com"
+           autocomplete="email" required autofocus>
+  </label>
+
+  <label class="field">
+    <span class="field__label">Пароль</span>
+    <input type="password" name="password" placeholder="••••••••"
+           autocomplete="current-password" required>
+  </label>
+{% endblock %}
+
+{% block submit_label %}Войти{% endblock %}
+
+{% block alternative_text %}Нет аккаунта?{% endblock %}
+{% block alternative_url %}/auth/register{% endblock %}
+{% block alternative_link_text %}Регистрация{% endblock %}

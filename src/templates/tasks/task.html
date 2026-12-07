@@ -1,0 +1,376 @@
+{% extends "shared/base.html" %}
+
+{% block title %}{{ task.title }} — Task Market{% endblock %}
+
+{% block head %}
+<style>
+  /* ---------- task detail ---------- */
+  .back{
+    display:inline-flex;align-items:center;gap:7px;
+    margin-bottom:20px;font-size:.8125rem;font-weight:500;color:var(--muted);
+    transition:color .25s var(--ease),gap .25s var(--ease);
+  }
+  .back:hover{color:var(--ink);gap:11px}
+  .back svg{display:block;flex:none}
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:26px;
+    padding:clamp(22px,3.2vw,38px);
+    box-shadow:0 40px 80px -64px rgba(0,0,0,.45);
+    animation:rise .6s var(--ease) both;
+  }
+
+  .card__top{
+    display:flex;align-items:flex-start;justify-content:space-between;
+    gap:20px 32px;flex-wrap:wrap;
+  }
+  .card__main{flex:1 1 320px;min-width:0}
+  .card__eyebrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .card__num{
+    font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);font-variant-numeric:tabular-nums;
+  }
+
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;
+    border:1px solid var(--line-strong);border-radius:999px;background:#fafafa;
+    color:var(--muted);font-size:.6875rem;font-weight:500;letter-spacing:.01em;
+    white-space:nowrap;
+  }
+  .badge::before{
+    content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.6;
+  }
+  .badge--open{background:var(--ink);border-color:var(--ink);color:#fff}
+  .badge--open::before{opacity:.85}
+
+  /* proposal status variants */
+  .badge--accepted{background:#eefbf1;border-color:#cdeed6;color:#1a7f37}
+  .badge--rejected{background:#fdf0ef;border-color:#f5d3d1;color:#b42318}
+
+  .card__title{
+    margin:0;font-size:clamp(1.5rem,3.1vw,2.125rem);font-weight:600;
+    letter-spacing:-.04em;line-height:1.14;overflow-wrap:anywhere;text-wrap:balance;
+  }
+
+  .price{flex:none;text-align:right}
+  .price__label{
+    display:block;margin-bottom:8px;font-size:.6875rem;font-weight:500;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  }
+  .price__value{
+    display:inline-block;font-size:clamp(1.5rem,2.6vw,1.875rem);font-weight:600;
+    letter-spacing:-.04em;line-height:1;white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .price__cur{margin-left:3px;font-size:.58em;font-weight:500;color:var(--muted)}
+
+  .card__desc{
+    margin:26px 0 0;max-width:70ch;
+    font-size:1rem;line-height:1.7;color:#333;
+    white-space:pre-line;overflow-wrap:anywhere;
+  }
+  .card__date{
+    margin:16px 0 0;font-size:.8125rem;color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+
+  .rule{height:1px;border:0;background:var(--line);margin:clamp(24px,4vw,34px) 0}
+
+  /* ---------- proposals list ---------- */
+  .proposals{margin-bottom:clamp(24px,4vw,34px)}
+  .proposals__title{
+    margin:0 0 16px;font-size:1.0625rem;font-weight:600;letter-spacing:-.03em;
+    display:flex;align-items:center;gap:10px;
+  }
+  .proposals__count{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:24px;height:22px;padding:0 8px;border-radius:999px;
+    background:var(--line);color:var(--muted);
+    font-size:.75rem;font-weight:600;font-variant-numeric:tabular-nums;
+  }
+  .proposals__list{
+    list-style:none;margin:0;padding:0;display:grid;gap:12px;
+  }
+  .proposal-item{
+    padding:18px 20px;border:1px solid var(--line);border-radius:16px;
+    background:#fbfbfb;
+  }
+  .proposal-item__top{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;flex-wrap:wrap;margin-bottom:10px;
+  }
+  .proposal-item__author{
+    font-size:.875rem;font-weight:600;color:var(--ink);
+    overflow-wrap:anywhere;
+  }
+  .proposal-item__letter{
+    margin:0;font-size:.9375rem;line-height:1.65;color:#333;
+    white-space:pre-line;overflow-wrap:anywhere;
+  }
+  .proposal-item__date{
+    margin:12px 0 0;font-size:.75rem;color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .proposal-item__actions{
+    display:flex;justify-content:flex-end;
+    margin-top:14px;padding-top:14px;
+    border-top:1px solid var(--line);
+  }
+  .proposal-item__accept{
+    display:inline-flex;align-items:center;gap:7px;
+    height:36px;padding:0 16px;
+    border:1px solid var(--ink);border-radius:999px;
+    background:var(--ink);color:#fff;
+    font:inherit;font-size:.8125rem;font-weight:500;letter-spacing:.01em;
+    cursor:pointer;
+    transition:background .2s var(--ease),opacity .2s var(--ease),
+               transform .2s var(--ease);
+  }
+  .proposal-item__accept:hover{opacity:.88}
+  .proposal-item__accept:active{transform:translateY(1px)}
+  .proposal-item__accept:focus-visible{
+    outline:none;box-shadow:0 0 0 3px rgba(11,11,11,.18);
+  }
+
+  /* ---------- proposal form ---------- */
+  .proposal__title{margin:0 0 6px;font-size:1.0625rem;font-weight:600;letter-spacing:-.03em}
+  .proposal__hint{
+    margin:0 0 20px;max-width:62ch;
+    font-size:.875rem;line-height:1.55;color:var(--muted);
+  }
+  .proposal__form{display:grid;gap:10px}
+  .proposal__label{font-size:.8125rem;font-weight:500;color:var(--muted)}
+  .proposal__textarea{
+    width:100%;min-height:150px;padding:15px 16px;
+    border:1px solid var(--line);border-radius:14px;background:#fbfbfb;
+    font:inherit;font-size:.9375rem;line-height:1.6;color:var(--ink);
+    resize:vertical;
+    transition:border-color .25s var(--ease),background .25s var(--ease),
+               box-shadow .25s var(--ease);
+  }
+  .proposal__textarea::placeholder{color:#b5b5b5}
+  .proposal__textarea:hover{border-color:var(--line-strong)}
+  .proposal__textarea:focus{
+    outline:none;border-color:var(--ink);background:#fff;
+    box-shadow:0 0 0 3px rgba(11,11,11,.06);
+  }
+  .proposal__foot{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:14px;flex-wrap:wrap;margin-top:8px;
+  }
+  .proposal__note{
+    font-size:.8125rem;color:#a3a3a3;font-variant-numeric:tabular-nums;
+  }
+
+  .closed{
+    margin:0;padding:20px;border:1px dashed var(--line-strong);border-radius:16px;
+    background:#fbfbfb;color:var(--muted);font-size:.9375rem;text-align:center;
+  }
+
+  /* ---------- finish / cancel in-progress task ---------- */
+  .finish{margin-top:clamp(24px,4vw,34px)}
+  .finish__title{
+    margin:0 0 6px;font-size:1.0625rem;font-weight:600;letter-spacing:-.03em;
+  }
+  .finish__hint{
+    margin:0 0 20px;max-width:62ch;
+    font-size:.875rem;line-height:1.55;color:var(--muted);
+  }
+  .finish__form{display:flex;gap:12px;flex-wrap:wrap}
+  .finish__btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    height:44px;padding:0 22px;
+    border:1px solid var(--ink);border-radius:999px;
+    font:inherit;font-size:.875rem;font-weight:500;letter-spacing:.01em;
+    cursor:pointer;
+    transition:background .2s var(--ease),color .2s var(--ease),
+               opacity .2s var(--ease),transform .2s var(--ease),
+               border-color .2s var(--ease);
+  }
+  .finish__btn:active{transform:translateY(1px)}
+  .finish__btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(11,11,11,.18)}
+  .finish__btn--complete{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .finish__btn--complete:hover{opacity:.88}
+  .finish__btn--cancel{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+  .finish__btn--cancel:hover{border-color:var(--ink);background:#f5f5f5}
+
+  @media (max-width:640px){
+    .price{
+      width:100%;text-align:left;margin-top:2px;padding-top:16px;
+      border-top:1px solid var(--line);
+    }
+    .price__label{margin-bottom:6px}
+    .proposal__foot{flex-direction:column-reverse;align-items:stretch;gap:10px}
+    .proposal__foot .btn{width:100%}
+    .proposal__note{text-align:center}
+    .proposal-item__actions{justify-content:stretch}
+    .proposal-item__accept{width:100%;justify-content:center}
+    .finish__form{flex-direction:column}
+    .finish__btn{width:100%}
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+{% set status_labels = {
+     'pending': 'На модерации',
+     'open': 'Открыта',
+     'in_progress': 'В работе',
+     'completed': 'Завершена',
+     'cancelled': 'Отменена'
+} %}
+{% set proposal_status_labels = {
+     'pending': 'На рассмотрении',
+     'accepted': 'Принят',
+     'rejected': 'Отклонён'
+} %}
+{% set status_value = task.status.value %}
+{% set raw_amount = "{:,.2f}".format(task.budget) %}
+{% set amount = (raw_amount[:-3] if raw_amount.endswith(".00") else raw_amount).replace(",", " ") %}
+
+<main class="page">
+  <a class="back" href="/tasks">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+    Все задачи
+  </a>
+
+  <article class="card">
+    <div class="card__top">
+      <div class="card__main">
+        <div class="card__eyebrow">
+          <span class="card__num">Задача #{{ task.id }}</span>
+          <span class="badge badge--{{ status_value }}">
+            {{ status_labels.get(status_value, status_value) }}
+          </span>
+        </div>
+        <h1 class="card__title">{{ task.title }}</h1>
+      </div>
+
+      <div class="price">
+        <span class="price__label">Бюджет</span>
+        <span class="price__value">{{ amount }}<span class="price__cur">₽</span></span>
+      </div>
+    </div>
+
+    <p class="card__desc">{{ task.description }}</p>
+
+    {% if task.created_at %}
+      <p class="card__date">Опубликовано {{ task.created_at.strftime('%d.%m.%Y') }}</p>
+    {% endif %}
+
+    <hr class="rule">
+
+    {# ---------- proposals list ---------- #}
+    {% if proposals %}
+      <section class="proposals">
+        <h2 class="proposals__title">
+          Отклики <span class="proposals__count">{{ proposals|length }}</span>
+        </h2>
+        <ul class="proposals__list">
+          {% for proposal in proposals %}
+            <li class="proposal-item">
+              <div class="proposal-item__top">
+                <span class="proposal-item__author">
+                  {%- if proposal.contractor -%}
+                    {{ proposal.contractor.username
+                       or proposal.contractor.email
+                       or ('Пользователь #' ~ proposal.contractor_id) }}
+                  {%- else -%}
+                    Исполнитель #{{ proposal.contractor_id }}
+                  {%- endif -%}
+                </span>
+                <span class="badge badge--{{ proposal.status.value }}">
+                  {{ proposal_status_labels.get(proposal.status.value, proposal.status.value) }}
+                </span>
+              </div>
+              <p class="proposal-item__letter">{{ proposal.letter }}</p>
+              {% if proposal.created_at %}
+                <p class="proposal-item__date">
+                  {{ proposal.created_at.strftime('%d.%m.%Y %H:%M') }}
+                </p>
+              {% endif %}
+
+              {# accept action: only client, only pending #}
+              {% if is_task_client and proposal.status.value == 'pending' %}
+                <form class="proposal-item__actions"
+                      method="post"
+                      action="/proposals/{{ proposal.id }}/accept">
+                  <button class="proposal-item__accept" type="submit">
+                    Принять отклик
+                  </button>
+                </form>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    {# ---------- form / in-progress actions / closed state ---------- #}
+    {% if status_value == 'in_progress' and (is_task_client or is_task_contractor) %}
+      <section class="finish">
+        <h2 class="finish__title">Задача в работе</h2>
+        <p class="finish__hint">
+          Когда работа выполнена — отметьте задачу как завершённую.
+          Если сотрудничество не сложилось, её можно отменить.
+        </p>
+
+        <form class="finish__form" method="post" action="/tasks/{{ task.id }}/finish">
+          <button type="submit"
+                  name="new_status"
+                  value="completed"
+                  class="finish__btn finish__btn--complete"
+                  onclick="return confirm('Завершить задачу? Отменить это действие будет нельзя.');">
+            Завершить задачу
+          </button>
+          <button type="submit"
+                  name="new_status"
+                  value="cancelled"
+                  class="finish__btn finish__btn--cancel"
+                  onclick="return confirm('Отменить задачу? Это действие необратимо.');">
+            Отменить задачу
+          </button>
+        </form>
+      </section>
+    {% elif status_value != 'open' %}
+      <p class="closed">
+        Отклики закрыты: задача {{ status_labels.get(status_value, status_value) | lower }}.
+      </p>
+    {% elif is_task_client %}
+      {% if not proposals %}
+        <p class="closed">Это ваша задача — пока откликов нет.</p>
+      {% endif %}
+    {% elif not proposals %}
+      <section class="proposal">
+        <h2 class="proposal__title">Откликнуться на задачу</h2>
+        <p class="proposal__hint">
+          Коротко расскажите, как вы решите задачу, — заказчик увидит ваш отклик первым.
+        </p>
+
+        <form class="proposal__form" method="post" action="/proposals/create">
+          <input type="hidden" name="task_id" value="{{ task.id }}">
+
+          <label class="proposal__label" for="letter">Сопроводительное письмо</label>
+          <textarea class="proposal__textarea"
+                    id="letter"
+                    name="letter"
+                    rows="6"
+                    maxlength="5000"
+                    required
+                    placeholder="Здравствуйте! Готов взяться за задачу — расскажу, как планирую её решить…"></textarea>
+
+          <div class="proposal__foot">
+            <span class="proposal__note">До 5000 символов</span>
+            <button class="btn btn--lg" type="submit">Отправить отклик</button>
+          </div>
+        </form>
+      </section>
+    {% endif %}
+  </article>
+</main>
+{% endblock %}

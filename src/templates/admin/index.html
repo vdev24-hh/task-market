@@ -1,0 +1,32 @@
+{% extends "shared/base.html" %}
+{% block title %}Админ-панель — Task Market{% endblock %}
+
+{% block head %}
+<style>
+  .admin-hero{
+    display:flex;flex-direction:column;align-items:flex-start;gap:22px;
+    background:var(--surface);border:1px solid var(--line);border-radius:24px;
+    padding:clamp(28px,4vw,48px);
+    box-shadow:0 40px 80px -64px rgba(0,0,0,.45);
+    animation:rise .6s var(--ease) both;
+  }
+  .admin-hero h1{
+    font-size:clamp(1.5rem,3vw,2rem);font-weight:600;
+    letter-spacing:-.04em;margin:0;
+  }
+  .admin-hero p{
+    margin:0;color:var(--muted);font-size:.9375rem;
+    max-width:52ch;line-height:1.55;
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="page">
+  <div class="admin-hero">
+    <h1>Админ-панель</h1>
+    <p>Добро пожаловать. Управляйте публикацией заказов и следите за модерацией платформы.</p>
+    <a href="/admin/tasks" class="btn btn--lg">Модерация заказов →</a>
+  </div>
+</div>
+{% endblock %}

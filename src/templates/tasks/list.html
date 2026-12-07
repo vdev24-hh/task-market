@@ -1,0 +1,118 @@
+{% extends 'shared/base.html' %}
+
+{% block head %}
+<style>
+  /* ---------- pager ---------- */
+  .pager{
+    display:flex;align-items:center;justify-content:center;gap:16px;
+    margin-top:clamp(24px,4vh,36px);
+    animation:rise .55s var(--ease) both;
+  }
+  .pager__btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:10px 18px;border-radius:12px;
+    background:var(--surface);border:1px solid var(--line);
+    color:var(--ink);font-size:.875rem;font-weight:500;
+    text-decoration:none;white-space:nowrap;
+    transition:border-color .3s var(--ease),transform .3s var(--ease),
+               box-shadow .3s var(--ease);
+  }
+  .pager__btn:hover{
+    border-color:var(--line-strong);transform:translateY(-1px);
+    box-shadow:0 16px 28px -22px rgba(0,0,0,.4);
+  }
+  .pager__btn--disabled{
+    opacity:.4;pointer-events:none;cursor:default;
+  }
+  .pager__info{
+    font-size:.875rem;color:var(--muted);
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  @media (max-width:480px){
+    .pager{gap:10px}
+    .pager__btn{padding:8px 14px;font-size:.8125rem}
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+
+<main class="page">
+
+  <section class="create">
+    <h1>Новая задача</h1>
+    <p class="create__sub">Опишите задачу — исполнители откликнутся напрямую.</p>
+
+    <form class="create-form" method="post" action="/tasks/create">
+      <label class="field">
+        <span class="field__label">Название</span>
+        <input type="text" name="title" placeholder="Например: доработать лендинг на Tilda"
+               maxlength="200" required>
+      </label>
+
+      <label class="field">
+        <span class="field__label">Описание</span>
+        <textarea name="description" rows="3"
+                  placeholder="Что нужно сделать, сроки, пожелания…"></textarea>
+      </label>
+
+      <label class="field">
+        <span class="field__label">Бюджет</span>
+        <input type="number" name="budget" placeholder="0" min="0.01" step="0.01">
+      </label>
+
+      <div class="create-form__foot">
+        <button class="btn btn--lg" type="submit">Опубликовать задачу</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="tasks">
+    <div class="tasks-head">
+      <h2>Открытые задачи</h2>
+      <span class="count">{{ total }}</span>
+    </div>
+
+    {% if tasks %}
+      <ul class="task-list">
+        {% for task in tasks %}
+          {% set raw_amount = "{:,.2f}".format(task.budget) %}
+          {% set amount = (raw_amount[:-3] if raw_amount.endswith(".00") else raw_amount).replace(",", " ") %}
+          <li class="task">
+            <a href="/tasks/{{ task.id }}">
+              <div class="task__body">
+                <h3 class="task__title">{{ task.title }}</h3>
+              </div>
+              <span class="price__value">{{ amount }}<span class="price__cur">₽</span></span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">Пока нет открытых задач — создайте первую.</p>
+    {% endif %}
+
+    {% if total_pages > 1 %}
+      <nav class="pager" aria-label="Навигация по страницам">
+        {% if page > 1 %}
+          <a class="pager__btn"
+             href="/tasks?page={{ page - 1 }}&per_page={{ per_page }}">← Назад</a>
+        {% else %}
+          <span class="pager__btn pager__btn--disabled">← Назад</span>
+        {% endif %}
+
+        <span class="pager__info">Стр. {{ page }} / {{ total_pages }}</span>
+
+        {% if page < total_pages %}
+          <a class="pager__btn"
+             href="/tasks?page={{ page + 1 }}&per_page={{ per_page }}">Вперёд →</a>
+        {% else %}
+          <span class="pager__btn pager__btn--disabled">Вперёд →</span>
+        {% endif %}
+      </nav>
+    {% endif %}
+  </section>
+
+</main>
+
+{% endblock %}
